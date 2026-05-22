@@ -1,13 +1,14 @@
-# LegalForge AI — Jac-native backend (official runtime for judges)
+# LegalForge AI -- Jac-native backend (walker runtime for the judge demo)
 # Terminal 1:  .\start-jac.ps1
-# Terminal 2:  cd frontend-ui; npm run dev
-# Browser:     http://localhost:3000  — analyst / analyst123
+# Terminal 2:  cd legalforge-jac-ui; ..\.venv-client\Scripts\jac.exe start
+# Or (recommended): .\start-demo.ps1   to launch both at once
+# Browser:     http://localhost:3000  -- analyst / analyst123
 
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
 Write-Host "LegalForge Jac backend (service.jac + agents/*.jac) on port 8000" -ForegroundColor Cyan
-Write-Host "UI:  cd frontend-ui; npm run dev  ->  http://localhost:3000" -ForegroundColor Yellow
+Write-Host "UI:  cd legalforge-jac-ui; ..\.venv-client\Scripts\jac.exe start  ->  http://localhost:3000" -ForegroundColor Yellow
 Write-Host "Do NOT run another server on port 8000." -ForegroundColor Yellow
 
 $jac = ".\.venv-jac\Scripts\jac.exe"

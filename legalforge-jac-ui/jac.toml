@@ -1,0 +1,42 @@
+[project]
+name = "legalforge-jac-ui"
+version = "2.0.0"
+description = "LegalForge AI ? Jac-native UI (same visuals as frontend-ui, jac-client)"
+entry-point = "main.jac"
+
+[dependencies.npm]
+"@react-spring/web" = "^10.0.3"
+framer-motion = "^12.38.0"
+lucide-react = "^1.16.0"
+react = "^19.2.6"
+react-dom = "^19.2.6"
+react-router-dom = "^6.22.0"
+react-error-boundary = "^5.0.0"
+react-hook-form = "^7.71.0"
+zod = "^4.3.6"
+"@hookform/resolvers" = "^5.2.2"
+
+[dependencies.npm.dev]
+vite = "^6.4.1"
+"@vitejs/plugin-react" = "^4.2.1"
+typescript = "^5.3.3"
+"@types/react" = "^18.2.0"
+"@types/react-dom" = "^18.2.0"
+
+[dev-dependencies]
+watchdog = ">=3.0.0"
+
+[serve]
+base_route_app = "app"
+port = 3000
+api_port = 8000
+
+[plugins.client.api]
+base_url = "http://127.0.0.1:8000"
+
+[plugins.client]
+enabled = true
+debug = false
+
+[plugins.client.vite.server]
+port = 3000

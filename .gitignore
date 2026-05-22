@@ -9,6 +9,7 @@ build/
 venv/
 .venv/
 .venv-jac/
+.venv-client/
 
 # Jac
 .jac_mypy_cache/
@@ -16,6 +17,10 @@ venv/
 __jac_gen__/
 *.jac.pyc
 *.jir
+.jac/
+.logs/
+legalforge-jac-ui/.jac/
+legalforge-jac-ui/node_modules/
 
 # Environment (never commit keys)
 .env
@@ -61,7 +66,6 @@ rules_not_to_forget.txt
 # Local-only helpers (not part of Jac runtime)
 start-python.ps1
 demo_server.py
-start-demo.ps1
 demo/
 scripts/create-submission-zip.ps1
 LegalForge-JacHACS-submission-*.zip

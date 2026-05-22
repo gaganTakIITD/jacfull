@@ -4,7 +4,9 @@
 
 Built for **JacHacks Spring 2026** (May 15-19, virtual). Track: **Agentic AI**.
 
-**Runs locally only** — no cloud deploy required. Clone the repo, run `install.ps1`, then `jac serve` + the React UI on your machine. API keys stay in `backend/.env` (gitignored); demo mode works without keys.
+**Runs locally only** -- no cloud deploy required. Clone the repo, run `install.ps1`, then `start-demo.ps1`. API keys stay in `backend/.env` (gitignored); demo mode works without keys.
+
+The entire stack is now **pure Jac** -- the backend (`service.jac`, `agents/*.jac`) AND the UI (`legalforge-jac-ui/*.cl.jac`). No JSX, no React source, no `npm run dev`.
 
 ---
 
@@ -13,25 +15,33 @@ Built for **JacHacks Spring 2026** (May 15-19, virtual). Track: **Agentic AI**.
 ```powershell
 git clone https://github.com/<your-github-username>/LegalForge-AI.git
 cd LegalForge-AI
-.\install.ps1
-# Optional: copy backend\.env.example → backend\.env and add a Gemini/OpenAI key for full LLM mode
-$env:PYTHONPATH = "$pwd"
-.\.venv-jac\Scripts\jac.exe serve service.jac
-# New terminal:
-cd frontend-ui; npm run dev
+.\install.ps1            # provisions .venv-jac (backend) + .venv-client (UI compiler)
+.\start-demo.ps1         # backend on :8000 + jac-client UI on :3000, opens the browser
 ```
 
-Open <http://localhost:3000> — login `analyst` / `analyst123`.
+Open <http://localhost:3000> -- login `analyst` / `analyst123` or hit **Run a live NDA demo**.
+
+### Manual two-terminal launch
+
+```powershell
+# Terminal 1 -- Jac backend (walker runtime)
+.\start-jac.ps1
+# Terminal 2 -- pure-Jac UI (jac-client compiler)
+cd legalforge-jac-ui
+..\.venv-client\Scripts\jac.exe start
+```
+
+The legacy `frontend-ui/` React app is retained as a reference for the visual design; it is not required and is not part of the demo.
 
 ---
 
 ## Architecture
 
 ```
-+------------------------+        +------------------------------+
-|  frontend-ui (Vite)    | -----> |  Jac Cloud  (`jac serve`)    |
-|  React swarm dashboard |        |  service.jac on  :8000        |
-+------------------------+        +------------------------------+
++--------------------------------+      +------------------------------+
+|  legalforge-jac-ui (.cl.jac)   | ---> |  Jac Cloud  (`jac serve`)    |
+|  jac-client compiles to React  |      |  service.jac on  :8000       |
++--------------------------------+      +------------------------------+
                                     |  walker login
                                     |  walker get_sample / list_samples
                                     |  walker analyze   (orchestrator)
@@ -68,21 +78,26 @@ Open <http://localhost:3000> — login `analyst` / `analyst123`.
 
 This:
 1. Installs Python 3.12 via winget if missing (Jac runtime requires 3.12+).
-2. Creates `.venv-jac` and installs `jaclang`, `byllm`, and `jac-cloud`.
-3. Creates `backend\.env` from the template -- add your Gemini key there if using LLM mode.
-4. Runs `npm install` in `frontend-ui/`.
+2. Provisions `.venv-jac` with `jaclang==0.9.*` + `jac-cloud` (backend walker runtime).
+3. Provisions `.venv-client` with `jaclang>=0.15` + `jac-client` (UI compiler).
+4. Creates `backend\.env` from the template -- add a Gemini key there if you want full LLM mode.
 
-### 2. Start the Jac Cloud backend  (terminal 1)
+### 2. One-command demo
 ```powershell
+.\start-demo.ps1
+```
+Frees ports 3000/8000, boots the backend, waits for health, boots the pure-Jac UI,
+opens the browser, and tails both processes. Ctrl+C stops both cleanly.
+
+### Manual two-terminal launch
+```powershell
+# Terminal 1
 .\start-jac.ps1
+# Terminal 2
+cd legalforge-jac-ui
+..\.venv-client\Scripts\jac.exe start
 ```
-
-### 3. Start the UI                (terminal 2)
-```powershell
-cd frontend-ui
-npm run dev
-```
-Open <http://localhost:3000>. Login `analyst / analyst123` and click any sample contract -> **Launch Agent Swarm**.
+Open <http://localhost:3000>. Login `analyst / analyst123` and click any sample contract -> **Dispatch walker swarm**.
 
 ---
 
@@ -132,10 +147,11 @@ Try them live at <http://localhost:8000/docs>.
 ## Stack
 
 - **Jac** + **Jac Cloud** (`jac-cloud`) -- live runtime, walkers as REST
+- **jac-client** -- UI authored in `.cl.jac`, compiles to a React bundle
 - **byllm** -- `by llm()` ability declarations (in `agents/*.jac`)
 - **Python 3.12** -- Jac runtime host
 - **Gemini via byllm/litellm** (configurable)
-- **React + Vite + Framer Motion** -- premium dashboard with swarm visualisation
+- **Framer Motion + lucide-react** -- swarm visualisation, imported directly from Jac
 
 ---
 
@@ -153,7 +169,10 @@ JacHACS/
 |-- security/auth_gate.jac       # RBAC walker
 |-- jac_data/samples.jac         # Jac-native demo contracts
 |-- security/auth_gate.jac       # Jac-native auth + RBAC helpers
-|-- frontend-ui/                 # Vite + React swarm UI (talks to /walker/*)
+|-- legalforge-jac-ui/           # *** Pure-Jac UI (.cl.jac via jac-client) -- the demo runs here
+|-- frontend-ui/                 # Legacy React reference (kept for visual parity comparison)
+|-- start-demo.ps1               # One-command launcher (backend + UI + browser)
+|-- start-jac.ps1                # Backend only (port 8000)
 |-- install.ps1 / install.sh
 `-- README.md
 ```
@@ -162,9 +181,10 @@ JacHACS/
 
 ## Deployment
 
-Today: localhost only (`jac serve` + `npm run dev`). Hosting any Jac
-Cloud instance follows the same two-process model -- expose `:8000` for
-the API and serve the built `frontend-ui/dist` from any static host (or
+Today: localhost only (`jac serve` + `jac start` for the client bundle).
+Hosting any Jac Cloud instance follows the same two-process model --
+expose `:8000` for the walker API and serve the built
+`legalforge-jac-ui/.jac/client/dist` from any static host (or
 reverse-proxy alongside `jac serve`).
 
 ---
